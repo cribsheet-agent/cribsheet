@@ -5,6 +5,9 @@
   "author": { "name": "Cribsheet", "url": "https://cribsheet.pro" },
   "homepage": "https://cribsheet.pro/developers#mcp",
   "repository": "https://github.com/cribsheet-agent/cribsheet",
+  "privacyPolicyUrl": "https://cribsheet.pro/privacy",
+  "supportUrl": "https://github.com/cribsheet-agent/cribsheet/issues",
+  "documentationUrl": "https://cribsheet.pro/developers#mcp",
   "license": "MIT",
   "keywords": ["mcp","agents","benchmark","evaluation","robinhood-chain","onchain","llm"]
 }
