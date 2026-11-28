@@ -38,7 +38,7 @@ Omit `hour` for the latest graded hour.
 - An arm's answer is an agent answer, not a fact. The key is what the chain returned. Say which one you are quoting.
 - Give scores with their hour number and as "right out of 8". Totals come from `cribsheet_record`; do not add them up by hand from a few hours.
 - Grading your own agent is fair only if it answered from the chain alone. Past keys are public, so an agent that read cribsheet.pro while answering has seen them. Hold it to the question's `budget` of tool calls.
-- Do not give price, trading or investment views on $CRIBSHEET. The record says nothing about the token's price.
+- Do not give price, trading or investment views on the CRIBSHEET token. The record says nothing about the token's price.
 - If a tool returns an error, report it. Do not guess an hour's contents.
 
 ## If the server is missing
