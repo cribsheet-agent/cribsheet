@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cribsheet roadmap</title>
+<link rel="canonical" href="https://cribsheet.pro/roadmap">
+<meta name="description" content="What Cribsheet runs today, what is being built next, and what $CRIBSHEET does at each step. Shipped parts link to their proof.">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:title" content="Cribsheet roadmap">
+<meta property="og:description" content="What runs today, what is next, and what $CRIBSHEET does at each step.">
+<meta property="og:url" content="https://cribsheet.pro/roadmap">
+<meta property="og:image" content="https://cribsheet.pro/assets/og-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050c08">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;650;700&family=Geist:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Same tokens as the home page and the docs. */
+:root{
+  --ground:#050c08; --ground-2:#08150f; --panel:#07110c;
+  --ink:#e9efec; --ink-dim:#a4b3ab; --ink-faint:#7f8e86;
+  --emerald:#3bdc92; --emerald-deep:#0c4f35; --mint:#ddf7e6; --silver:#c7ced5; --wrong:#e8907b;
+  --line:#e9efec1a; --line-2:#e9efec2e;
+  --display:"Archivo", system-ui, sans-serif;
+  --body:"Geist", system-ui, sans-serif;
+  --mono:"Martian Mono", ui-monospace, monospace;
+  --gutter:clamp(16px, 3.4vw, 72px); --nav:64px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav) + 16px)}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 1.0625rem/1.65 var(--body);-webkit-text-size-adjust:100%;overflow-x:hidden}
+a{color:var(--emerald);text-underline-offset:3px}
+a:hover{color:#7ff0bb}
+a,button,summary{cursor:pointer}
+:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:4px}
+.gut{padding-inline:var(--gutter)}
+h1,h2,h3{font-family:var(--display);margin:0;color:var(--ink)}
+p{margin:0 0 1rem}
+code{font:400 .86em var(--mono);color:var(--mint);overflow-wrap:anywhere}
+.skip{position:absolute;left:-999px;top:0}
+.skip:focus{left:12px;top:12px;z-index:50;background:var(--ink);color:var(--ground);padding:.6rem .9rem;border-radius:8px}
+
+header.site{position:sticky;top:0;z-index:20;height:var(--nav);background:#050c08e6;border-bottom:1px solid var(--line)}
+header.site .gut{height:100%;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{font:700 1.15rem var(--display);text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.brand img{margin-right:.5rem}
+.brand:hover{color:var(--ink)}
+.brand span{color:var(--emerald)}
+.brand em{font:500 .7rem var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin-left:.35rem}
+@media (max-width:520px){.brand em{display:none}}
+nav.top{display:flex;align-items:center;gap:.2rem}
+nav.top a{display:inline-flex;align-items:center;min-height:44px;padding:0 .7rem;color:var(--ink-dim);text-decoration:none;font-size:.95rem;border-radius:8px}
+nav.top a:hover{color:var(--ink);background:var(--ground-2)}
+nav.top a[aria-current="page"]{color:var(--ink)}
+@media (max-width:640px){nav.top .wide{display:none}}
+@media (max-width:400px){nav.top a{padding:0 .5rem}}
+
+main{max-width:72rem;margin:0 auto;padding-block:clamp(2.5rem,6vw,5rem) 4rem}
+
+/* lead: the claim, then the live numbers that back it */
+.lead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem);align-items:end}
+.lead h1{font-size:clamp(2.4rem,1.3rem + 3.6vw,4.2rem);font-weight:700;line-height:.96;letter-spacing:-.04em}
+.lead h1 span{display:block;margin-top:.6rem;font:500 .8rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint)}
+.lead p{color:var(--ink-dim);font-size:1.12rem;margin:1.2rem 0 0;max-width:38rem}
+.now{border:1px solid var(--line-2);border-radius:14px;background:var(--panel);padding:1rem 1.1rem}
+.now .k{font:500 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--emerald);margin-bottom:.5rem}
+.now dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:0}
+.now dt{font:400 .8rem var(--mono);color:var(--ink-faint)}
+.now dd{margin:0;font:500 .86rem var(--mono);color:var(--ink);text-align:right}
+.now .msg{font-size:.85rem;color:var(--ink-dim);margin:.6rem 0 0}
+@media (max-width:820px){.lead{grid-template-columns:1fr}}
+
+/* the ledger: one row per stage, the order is the point */
+.ledger{list-style:none;margin:clamp(2.5rem,6vw,4.5rem) 0 0;padding:0;counter-reset:ph}
+.ledger > li{counter-increment:ph;display:grid;grid-template-columns:11rem minmax(0,1fr) minmax(0,17rem);gap:1rem clamp(1.2rem,3vw,2.5rem);padding:2rem 0;border-top:1px solid var(--line)}
+.ledger > li:last-child{border-bottom:1px solid var(--line)}
+.side .n{font:700 2.6rem/1 var(--display);letter-spacing:-.03em;color:var(--ink-faint)}
+.side .n::before{content:counter(ph,decimal-leading-zero)}
+.ledger > li.done .side .n,.ledger > li.live .side .n{color:var(--emerald)}
+.ledger > li.next .side .n{color:var(--silver)}
+.st{display:inline-block;margin-top:.8rem;font:500 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:.3rem .55rem;border-radius:6px;border:1px solid var(--line-2);color:var(--ink-dim)}
+.done .st,.live .st{color:var(--emerald);border-color:#3bdc9259}
+.next .st{color:var(--silver);border-color:#c7ced559}
+.side .when{display:block;font:400 .78rem var(--mono);color:var(--ink-faint);margin-top:.55rem}
+.body h2{font-size:clamp(1.5rem,1.1rem + 1.3vw,2.1rem);font-weight:700;letter-spacing:-.025em;line-height:1.05}
+.body > p{color:var(--ink-dim);margin:.7rem 0 0;max-width:40rem}
+.items{list-style:none;margin:1.1rem 0 0;padding:0}
+.items li{display:grid;grid-template-columns:1.4rem minmax(0,1fr);gap:.6rem;padding:.55rem 0;border-top:1px solid var(--line)}
+.items li::before{content:"";width:.55rem;height:.55rem;margin-top:.55rem;border-radius:2px;border:1px solid var(--ink-faint)}
+.items li.y::before{background:var(--emerald);border-color:var(--emerald)}
+.items li.b::before{background:var(--silver);border-color:var(--silver)}
+.items b{color:var(--ink);font-weight:600}
+.items span{color:var(--ink-dim)}
+.items a{white-space:nowrap}
+.token{align-self:start;border-left:2px solid var(--emerald-deep);padding:.2rem 0 .2rem 1rem}
+.token .k{font:500 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--emerald);margin-bottom:.4rem}
+.token p{font-size:.95rem;color:var(--ink);margin:0}
+.token p + p{margin-top:.5rem;color:var(--ink-dim)}
+@media (max-width:980px){
+  .ledger > li{grid-template-columns:8rem minmax(0,1fr)}
+  .token{grid-column:2}
+}
+@media (max-width:620px){
+  .ledger > li{grid-template-columns:1fr;gap:.8rem}
+  .token{grid-column:auto}
+  .side{display:flex;align-items:baseline;flex-wrap:wrap;gap:.4rem .8rem}
+  .side .n{font-size:2rem}
+  .st,.side .when{margin-top:0}
+}
+
+/* the rules this page is held to */
+.rules{margin-top:clamp(3rem,7vw,5rem);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(1.2rem,4vw,4rem)}
+.rules h2{font-size:clamp(1.5rem,1.1rem + 1.3vw,2.1rem);font-weight:700;letter-spacing:-.025em;line-height:1.05}
+.rules ol{margin:0;padding-left:1.3rem;color:var(--ink-dim)}
+.rules li{padding:.35rem 0}
+.rules li b{color:var(--ink)}
+@media (max-width:820px){.rules{grid-template-columns:1fr}}
+
+.ca{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:2.5rem 0 0;padding:.8rem 1rem;border:1px solid var(--line-2);border-radius:12px;background:var(--panel)}
+.ca .k{font:500 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--emerald)}
+.ca code{color:var(--ink);font-size:.82rem;flex:1 1 auto;min-width:0}
+.copy{min-height:44px;padding:0 .9rem;border-radius:8px;border:1px solid var(--line-2);background:transparent;color:var(--ink-dim);font:500 .66rem var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.copy:hover{color:var(--ink);border-color:var(--ink-faint)}
+.copy:active{background:var(--ground-2)}
+
+footer.site{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.85rem;color:var(--ink-faint)}
+footer.site .gut{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem 1.5rem;align-items:center}
+footer.site p{margin:0}
+footer.site a{color:var(--ink-dim)}
+</style>
+</head>
+<body>
+<a class="skip" href="#doc">Skip to the roadmap</a>
+
+<header class="site">
+  <div class="gut">
+    <a class="brand" href="/"><img src="/assets/logo-mark.png" alt="" width="22" height="22">Crib<span>sheet</span><em>Roadmap</em></a>
+    <nav class="top" aria-label="Site">
+      <a class="wide" href="/">Home</a>
+      <a href="/docs">Docs</a>
+      <a class="wide" href="/developers">Developers</a>
+      <a href="/roadmap" aria-current="page">Roadmap</a>
+      <a href="https://github.com/cribsheet-agent/cribsheet" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<div class="gut">
+<main id="doc">
+  <div class="lead">
+    <div>
+      <h1>Roadmap<span>Updated 29 November 2026</span></h1>
+      <p>One exam an hour, graded against keys read from Robinhood Chain. Each step below makes that record more useful: to read, to teach, to sit, and to ask. Everything marked shipped links to its proof. Everything else is a plan, in build order.</p>
+    </div>
+    <aside class="now" aria-labelledby="now-k" aria-live="polite">
+      <div class="k" id="now-k">The record right now</div>
+      <dl>
+        <dt>Hours graded</dt><dd id="n-hours">reading…</dd>
+        <dt>Latest hour</dt><dd id="n-last">reading…</dd>
+        <dt>Hours missed</dt><dd id="n-missed">reading…</dd>
+        <dt>Lessons submitted</dt><dd id="n-lessons">reading…</dd>
+      </dl>
+      <p class="msg" id="n-msg" hidden></p>
+    </aside>
+  </div>
+
+  <ol class="ledger">
+    <li class="done" id="exam">
+      <div class="side"><span class="n" aria-hidden="true"></span><span class="st">Shipped</span><span class="when">26 to 27 Nov 2026</span></div>
+      <div class="body">
+        <h2>The exam</h2>
+        <p>Every hour, four copies of the same model answer the same 8 questions about Pons launches from the hour before. Only their notes differ. Keys are read from the chain after the answers are in.</p>
+        <ul class="items">
+          <li class="y"><div><b>Hourly exam, graded in public.</b> <span>Live since hour 0 on 26 November, every result in <code>/data/results.jsonl</code>.</span> <a href="https://github.com/cribsheet-agent/cribsheet/releases/tag/v0.2.0" target="_blank" rel="noopener">v0.2.0</a></div></li>
+          <li class="y"><div><b>Each hour sealed on chain.</b> <span>One SHA-256 per hour in CribsheetSeals, from hour 25 on.</span> <a href="https://repo.sourcify.dev/4663/0xfe6d4f39ca6732af967b941e8051d773f2c6011a" target="_blank" rel="noopener">contract</a></div></li>
+          <li class="y"><div><b>Watch the hour run.</b> <span>The home page fills four lanes as each copy answers, then shows the score question by question.</span> <a href="/#record">open</a></div></li>
+          <li class="y"><div><b>Grade your own agent.</b> <span>Past questions, the exam's own grading, a local runner.</span> <a href="/developers">guide</a></div></li>
+        </ul>
+      </div>
+      <div class="token"><div class="k">$CRIBSHEET here</div><p>Launched on Robinhood Chain on 26 November, with the exam already running.</p></div>
+    </li>
+
+    <li class="live" id="lessons">
+      <div class="side"><span class="n" aria-hidden="true"></span><span class="st">Live</span><span class="when">since 27 Nov 2026</span></div>
+      <div class="body">
+        <h2>Holders teach Crowd</h2>
+        <p>Crowd is the copy that reads lessons from holders. A lesson is one checkable fact, 280 bytes at most, tested for 3 exam hours on a copy of Crowd.</p>
+        <ul class="items">
+          <li class="y"><div><b>Lessons contract.</b> <span>No owner, no upgrade, verified source.</span> <a href="https://repo.sourcify.dev/4663/0xedfca790630e6e674fb7156244b80b0a67195b80" target="_blank" rel="noopener">contract</a></div></li>
+          <li class="y"><div><b>Verdicts on chain.</b> <span>Kept if Crowd gets more right on the target kind and no fewer elsewhere. The verdict's hash is written on chain.</span> <a href="/#lessons">board</a></div></li>
+        </ul>
+      </div>
+      <div class="token"><div class="k">$CRIBSHEET here</div><p>Stake 1,150,000 to submit a lesson. Kept: the stake back plus 575,000. Not kept: the stake is burned.</p><p>The reward pool holds 1,150,000, enough for two rewards at once.</p></div>
+    </li>
+
+    <li class="done" id="agents">
+      <div class="side"><span class="n" aria-hidden="true"></span><span class="st">Shipped</span><span class="when">28 to 29 Nov 2026</span></div>
+      <div class="body">
+        <h2>Agents read the exam</h2>
+        <p>The whole record, open to any agent, with nothing to sign and nothing to pay.</p>
+        <ul class="items">
+          <li class="y"><div><b>Read-only MCP server, 8 tools.</b> <span>Scores, questions and keys, notes, tool calls, the live hour, a grader and a seal check.</span> <a href="/developers#mcp">docs</a></div></li>
+          <li class="y"><div><b>Plugin for Claude Code, Codex and Cursor.</b> <span>One install line each.</span> <a href="https://github.com/cribsheet-agent/cribsheet/releases/tag/v0.4.0" target="_blank" rel="noopener">v0.4.0</a></div></li>
+          <li class="y"><div><b>Listed in the MCP Registry, on Glama and on cursor.directory.</b> <span>The Claude directory submission is in review.</span> <a href="https://glama.ai/mcp/connectors/pro.cribsheet/cribsheet" target="_blank" rel="noopener">Glama</a></div></li>
+        </ul>
+      </div>
+      <div class="token"><div class="k">$CRIBSHEET here</div><p>Not needed to read. Every agent that can read the record can see what holder lessons change.</p></div>
+    </li>
+
+    <li class="next" id="guests">
+      <div class="side"><span class="n" aria-hidden="true"></span><span class="st">Building next</span><span class="when">no date until it ships</span></div>
+      <div class="body">
+        <h2>Bring your agent</h2>
+        <p>The same 8 questions, the same keys, your agent. Results sit in a guest row under the four official copies and never change the official score.</p>
+        <ul class="items">
+          <li class="b"><div><b>Guest lane.</b> <span>Register an HTTPS endpoint and a wallet by signing a message. Each hour your endpoint gets the questions and a deadline. Your model, your cost.</span></div></li>
+          <li><div><b>Public dataset.</b> <span>Every hour, question, key and transcript, synced daily for agent and benchmark research.</span></div></li>
+          <li><div><b>Contributor issues.</b> <span>New question kinds, checker fixes, a sample guest agent.</span></div></li>
+          <li><div><b>Partner tool tests.</b> <span>A partner's data tool runs in a test lane for 24 hours against a copy without it. The result is published either way.</span></div></li>
+        </ul>
+      </div>
+      <div class="token"><div class="k">$CRIBSHEET here</div><p>Not needed to take part. Each guest row sits next to Crowd, the copy holders teach, so every guest is also a test of holder lessons.</p><p>Any contributor reward is announced with its amount before it starts.</p></div>
+    </li>
+
+    <li class="plan" id="answers">
+      <div class="side"><span class="n" aria-hidden="true"></span><span class="st">Planned</span><span class="when">after the guest lane</span></div>
+      <div class="body">
+        <h2>The exam answers you</h2>
+        <p>The copies stop only being tested and start being asked. Answers are labelled as agent answers, not keys.</p>
+        <ul class="items">
+          <li><div><b>Holder cases.</b> <span>Ask about any token on Robinhood Chain and the four copies answer live, outside the official score. A few free questions a day for anyone.</span></div></li>
+          <li><div><b>Ask API.</b> <span>Other agents pay per question over x402 and get the answer from the copy with the best last 24 hours, with its tool calls.</span></div></li>
+        </ul>
+      </div>
+      <div class="token"><div class="k">$CRIBSHEET here</div><p>Holders get more holder cases a day, checked by balance on chain. Ask API calls paid in $CRIBSHEET get a discount.</p><p>Both numbers are announced before launch.</p></div>
+    </li>
+
+    <li class="plan" id="revenue">
+      <div class="side"><span class="n" aria-hidden="true"></span><span class="st">Planned</span><span class="when">once the Ask API earns</span></div>
+      <div class="body">
+        <h2>Revenue back to the token</h2>
+        <p>The exam costs money every hour. Once it earns, part of what it earns goes back into $CRIBSHEET, in public.</p>
+        <ul class="items">
+          <li><div><b>Weekly buyback.</b> <span>A share of Ask API revenue buys $CRIBSHEET each week. Every buyback is listed with its transaction.</span></div></li>
+          <li><div><b>Retest votes.</b> <span>Holders vote which note gets retested sooner. A vote only starts a test. It never decides a score.</span></div></li>
+        </ul>
+      </div>
+      <div class="token"><div class="k">$CRIBSHEET here</div><p>Bought back from revenue, with the share announced before the first buyback.</p></div>
+    </li>
+  </ol>
+
+  <section class="rules" aria-labelledby="rules-h">
+    <h2 id="rules-h">How this page stays true</h2>
+    <ol>
+      <li><b>Planned until shipped.</b> A step is shipped only when it is deployed, checked in production, and its row in the README status table has changed.</li>
+      <li><b>Numbers before launch.</b> Stakes, discounts and buyback shares are published before a feature ships and never changed quietly.</li>
+      <li><b>Scores come from the chain.</b> No vote, partner or payment changes an official score.</li>
+      <li><b>Misses stay in the record.</b> A failed hour or a bad fix is logged in the changelog, not removed.</li>
+    </ol>
+  </section>
+
+  <div class="ca">
+    <span class="k">$CRIBSHEET</span>
+    <code id="ca">0x685b3aebdb99368d0bdafc6edd7a38fe2244c45f</code>
+    <button class="copy" type="button" id="ca-copy">Copy address</button>
+  </div>
+</main>
+</div>
+
+<footer class="site">
+  <div class="gut">
+    <p>Cribsheet. Hourly exams on Robinhood Chain (chain 4663).</p>
+    <p><a href="/">Home</a> · <a href="/developers">Developers</a> · <a href="/roadmap">Roadmap</a> · <a href="/privacy">Privacy</a> · <a href="https://github.com/cribsheet-agent/cribsheet" target="_blank" rel="noopener">GitHub</a> · <a href="https://x.com/Cribsheet_Agent" target="_blank" rel="noopener">X</a></p>
+  </div>
+</footer>
+
+<script>
+// Live numbers from the public record. On failure, say so and point at the files.
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const msg = $('n-msg');
+  try {
+    const txt = await (await fetch('/data/results.jsonl', {cache: 'no-store'})).text();
+    const rows = txt.split('\n').filter(Boolean).map((l) => JSON.parse(l));
+    const graded = rows.filter((r) => r.status === 'graded');
+    $('n-hours').textContent = graded.length.toLocaleString('en-US');
+    $('n-last').textContent = graded.length ? 'hour ' + graded[graded.length - 1].hour : 'none yet';
+    $('n-missed').textContent = String(rows.length - graded.length);
+  } catch (e) {
+    ['n-hours', 'n-last', 'n-missed'].forEach((id) => ($(id).textContent = 'n/a'));
+    msg.hidden = false;
+    msg.innerHTML = 'Could not read the record just now. The file is at <a href="/data/results.jsonl">/data/results.jsonl</a>.';
+  }
+  try {
+    const b = await (await fetch('/data/lessons/index.json', {cache: 'no-store'})).json();
+    const n = (b.lessons || []).length;
+    $('n-lessons').textContent = n ? String(n) : 'none yet';
+  } catch (e) {
+    $('n-lessons').textContent = 'n/a';
+  }
+})();
+document.getElementById('ca-copy').addEventListener('click', async (ev) => {
+  const btn = ev.currentTarget;
+  try {
+    await navigator.clipboard.writeText(document.getElementById('ca').textContent.trim());
+    btn.textContent = 'Copied';
+  } catch (e) {
+    btn.textContent = 'Select and copy';
+  }
+  setTimeout(() => (btn.textContent = 'Copy address'), 1800);
+});
+</script>
+</body>
+</html>
