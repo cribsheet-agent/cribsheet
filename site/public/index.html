@@ -813,7 +813,7 @@ function liveRecord(el){
 }
 
 /* guests of one hour, from /data/guests/<hour>.json (absent before the guest lane opened) */
-var GUESTS={};
+var GUESTS={}, FIRST_GUEST_HOUR=70; // the guest lane opened with hour 70 (29 Nov 2026, 12:01 UTC)
 function guestRow(g){
   var tags=(g.holder?'<span class="tag h">holder</span>':'')+(g.team?'<span class="tag">team</span>':'');
   return '<li><span class="who">'+esc(g.name)+tags+'<small>'+esc(short(g.wallet))+' · '+esc(g.model)+' (self-reported)</small></span><b>'+g.score+'<small class="faint">/'+g.out_of+'</small></b></li>';
@@ -827,6 +827,7 @@ function showGuests(hour,d){
   box.innerHTML=head+'<ol>'+d.guests.map(guestRow).join('')+'</ol><p class="faint">'+esc(d.note)+'</p>';
 }
 function loadGuests(hour){
+  if(hour<FIRST_GUEST_HOUR){showGuests(hour,'none');return;}
   if(GUESTS[hour]){showGuests(hour,GUESTS[hour]);return;}
   fetch('/data/guests/'+hour+'.json').then(function(res){
     if(res.status===404)return 'none';
