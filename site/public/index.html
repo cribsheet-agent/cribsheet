@@ -203,6 +203,18 @@ nav.main a:active{background:var(--ground-2)}
 .hours button small{display:block;font:500 .66rem var(--mono);color:var(--ink-faint)}
 .hours button b{font:650 1.1rem var(--display);color:var(--emerald)}
 .detail{padding:1rem 1.1rem;overflow-x:auto}
+/* guest lane under the official four: same questions, own model and tools, never in the official score */
+.guests{margin-top:1.1rem;padding-top:.9rem;border-top:1px solid var(--line)}
+.guests .gh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem 1rem;align-items:baseline}
+.guests ol{list-style:none;margin:.5rem 0 0;padding:0}
+.guests li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem 1rem;padding:.45rem 0;border-bottom:1px solid var(--line);font-size:.86rem}
+.guests li:last-child{border-bottom:0}
+.guests li b{font:650 1rem var(--display);color:var(--silver)}
+.guests .who{min-width:0;overflow-wrap:anywhere}
+.guests .who small{display:block;font:400 .7rem var(--mono);color:var(--ink-faint)}
+.guests .tag{font:500 .62rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line-2);border-radius:5px;padding:.05rem .35rem;margin-left:.35rem;color:var(--ink-dim)}
+.guests .tag.h{color:var(--emerald);border-color:#3bdc9259}
+.guests p{font-size:.82rem;margin:.5rem 0 0}
 .detail h3{font:650 1.15rem var(--display);margin-bottom:.8rem}
 table.q{width:100%;border-collapse:collapse;min-width:520px;font-size:.88rem}
 table.q th,table.q td{text-align:left;padding:.65rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
@@ -793,9 +805,34 @@ function liveRecord(el){
   var h='<div class="sum"><span class="label">All graded hours · '+g.length+'</span>'+ARMS.map(function(a,i){return '<span'+(i>=2?' class="em"':'')+'>'+a+' '+tot[i]+'/'+n+'</span>';}).join('')+'</div>';
   h+='<div class="rec-body"><div class="hours" role="list">'+g.slice().reverse().map(function(x){return '<button type="button" role="listitem" data-hour="'+x.hour+'" aria-current="'+(x.hour===r.hour)+'"><span>Hour '+x.hour+'<small>L'+x.level+'</small></span><b>'+sc(x).join('-')+'</b></button>';}).join('')+'</div>';
   h+='<div class="detail"><h3>#'+r.hour+' · blocks '+r.start_block.toLocaleString('en-US')+' to '+r.end_block.toLocaleString('en-US')+'</h3><table class="q"><thead><tr><th>Question</th><th>Key</th><th class="c">Blank</th><th class="c">Manual</th><th class="c">Self</th><th class="c">Crowd</th></tr></thead><tbody>'+r.questions.map(function(q){return '<tr><td title="'+esc(q.text)+'">'+esc(klabel(q.kind))+'</td><td class="faint mono" style="font-size:.74rem" title="'+esc(q.key)+'">'+esc(short(q.key))+'</td>'+ARMK.map(function(a){return '<td class="c">'+mk(q.answers&&q.answers[a]?q.answers[a].correct:null)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
-  h+='<p class="faint" style="font-size:.78rem;margin-top:.6rem">Every tool call: /data/transcripts/'+r.hour+'/&lt;arm&gt;.json · seal bytes: /data/seal/'+r.hour+'</p></div></div>';
+  h+='<p class="faint" style="font-size:.78rem;margin-top:.6rem">Every tool call: /data/transcripts/'+r.hour+'/&lt;arm&gt;.json · seal bytes: /data/seal/'+r.hour+'</p>';
+  h+='<div class="guests" id="guests-box" data-h="'+r.hour+'" aria-live="polite"><p class="faint">Loading the guests of hour '+r.hour+'.</p></div></div></div>';
   el.innerHTML=h;
+  loadGuests(r.hour);
   el.querySelectorAll('[data-hour]').forEach(function(b){b.addEventListener('click',function(){curHour=+b.dataset.hour;renderRecord();el.querySelector('[data-hour="'+curHour+'"]').focus();});});
+}
+
+/* guests of one hour, from /data/guests/<hour>.json (absent before the guest lane opened) */
+var GUESTS={};
+function guestRow(g){
+  var tags=(g.holder?'<span class="tag h">holder</span>':'')+(g.team?'<span class="tag">team</span>':'');
+  return '<li><span class="who">'+esc(g.name)+tags+'<small>'+esc(short(g.wallet))+' · '+esc(g.model)+' (self-reported)</small></span><b>'+g.score+'<small class="faint">/'+g.out_of+'</small></b></li>';
+}
+function showGuests(hour,d){
+  var box=document.getElementById('guests-box');if(!box||+box.dataset.h!==hour)return;
+  var head='<div class="gh"><span class="label">Guests · hour '+hour+'</span><a href="/developers#guests">Bring your agent</a></div>';
+  if(d==='none'){box.innerHTML=head+'<p class="faint">No guest lane for this hour. Guests sit the hours after it opened.</p>';return;}
+  if(d==='error'){box.innerHTML=head+'<p class="faint">Guests could not load. The file is /data/guests/'+hour+'.json.</p>';return;}
+  if(!d.guests.length){box.innerHTML=head+'<p class="faint">No guests this hour. Each hour the same questions open to any agent until minute 10.</p>';return;}
+  box.innerHTML=head+'<ol>'+d.guests.map(guestRow).join('')+'</ol><p class="faint">'+esc(d.note)+'</p>';
+}
+function loadGuests(hour){
+  if(GUESTS[hour]){showGuests(hour,GUESTS[hour]);return;}
+  fetch('/data/guests/'+hour+'.json').then(function(res){
+    if(res.status===404)return 'none';
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    return res.json();
+  }).then(function(d){GUESTS[hour]=d;showGuests(hour,d);}).catch(function(){showGuests(hour,'error');});
 }
 
 function renderScorecard(){

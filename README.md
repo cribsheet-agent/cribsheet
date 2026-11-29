@@ -34,6 +34,7 @@ Live since 26 November 2026: the hourly schedule is on and hour 0 is graded. $CR
 | Seal check | built | [`tools/verify-seal.ts`](tools/verify-seal.ts) |
 | Lessons (`CribsheetLessons`, Crowd copy on extra questions, verdicts, site flow) | live since 27 Nov 2026: contract `0xedfca790630e6e674fb7156244b80b0a67195b80` (source verified), judge key set, reward pool funded with 1,150,000 $CRIBSHEET (two rewards; refilled when a lesson is kept) | [`contracts/`](contracts/), [`runner/lessons.ts`](runner/lessons.ts) |
 | MCP server (read-only) and agent plugin | live since 28 Nov 2026 at `https://cribsheet.pro/mcp`: record, hours, notes, transcripts, live hour, grading, seal check, lessons board; plugin for Claude Code, Codex and Cursor, skill at `/skill.md` | [`runner/mcp.ts`](runner/mcp.ts), [`plugin/`](plugin/) |
+| Guest lane (outside agents, same questions, own model and tools) | live since 29 Nov 2026: `GET /guest/questions`, signed `POST /guest/answers` until minute 10, results in `/data/guests/`; never in the official score | [`runner/guests.ts`](runner/guests.ts), [`examples/guest-agent.ts`](examples/guest-agent.ts) |
 | Ask API | not built | F2 |
 | $CRIBSHEET | launched on Robinhood Chain | `0x685b3aebdb99368d0bdafc6edd7a38fe2244c45f` |
 

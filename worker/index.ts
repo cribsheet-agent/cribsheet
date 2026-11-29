@@ -15,6 +15,7 @@ import { answer, answerLesson, finish, lessonQuestionCount, prepare, readState, 
 import { chainSettler, readBoard } from '../runner/lessons-chain.ts';
 import { settlePending, type Board } from '../runner/lessons.ts';
 import { composeLive, liveAnswered, liveStart, livePhase } from '../runner/live.ts';
+import { closeGuests, currentOpen, gradeGuests, GuestError, HOLDER_MIN, MAX_BODY, openGuests, submit, type Lister } from '../runner/guests.ts';
 
 export interface Env {
   ASSETS: Fetcher;
@@ -36,6 +37,27 @@ export interface Env {
   LESSON_SLOTS?: string;
   /** "staging": lessons may come from test data in the bucket (_internal/lessons-fixture.json). */
   ENVIRONMENT?: string;
+  /** Comma-separated wallets of team-run guest agents, labelled "team" on the board. */
+  TEAM_WALLETS?: string;
+}
+
+const TOKEN = '0x685b3aebdb99368d0bdafc6edd7a38fe2244c45f';
+
+const r2Lister = (bucket: R2Bucket): Lister => async prefix => {
+  const keys: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await bucket.list({ prefix, cursor });
+    keys.push(...page.objects.map(o => o.key));
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  return keys;
+};
+
+/** Holder badge: $CRIBSHEET balance at the chain head when the guest is graded. */
+async function holds(wallet: string): Promise<boolean> {
+  const out = await ethCall(TOKEN, selector('balanceOf(address)') + wallet.slice(2).toLowerCase().padStart(64, '0'));
+  return BigInt(out) >= HOLDER_MIN;
 }
 
 const FIXTURE = '_internal/lessons-fixture.json';
@@ -95,6 +117,12 @@ export class ExamHour extends WorkflowEntrypoint<Env, Params> {
       const p: Prepared = await step.do('prepare', { retries: { limit: 3, delay: '30 seconds', backoff: 'exponential' }, timeout: '10 minutes' },
         () => prepare(store, firedAt, () => {}, lessons));
       await step.do('live answering', () => livePhase(store, p.hour, 'answering', { questions: p.questions.length }));
+      // guests get the same questions (never the keys) until the deadline; a failure here never fails the hour
+      let guestDeadline: number | null = null;
+      try {
+        guestDeadline = await step.do('guests open', async () =>
+          (await openGuests(store, p.hour, p.questions, firedAt, Math.floor(Date.now() / 1000))).deadline);
+      } catch { /* no guest window this hour */ }
 
       // arms in parallel, questions in order within an arm, one step per answer
       const attempts = {} as Record<Arm, Attempt[]>;
@@ -126,11 +154,26 @@ export class ExamHour extends WorkflowEntrypoint<Env, Params> {
         }
       })]);
 
+      // finishing publishes the keys, so the guest window shuts first
+      if (guestDeadline !== null) {
+        if (Date.now() < guestDeadline * 1000) await step.sleepUntil('guests deadline', new Date(guestDeadline * 1000));
+        await step.do('guests close', () => closeGuests(store, p.hour, Math.floor(Date.now() / 1000)));
+      }
       await step.do('live grading', () => livePhase(store, p.hour, 'grading'));
       const done = await step.do('finish', { retries: { limit: 3, delay: '30 seconds', backoff: 'exponential' }, timeout: '10 minutes' }, async () => {
         const { result, root } = await finish(store, cfg, p, attempts);
         return { hour: result.hour, score: result.score, usd: result.cost.usd, root };
       });
+      // guest grading never fails a graded hour
+      if (guestDeadline !== null) {
+        const team = new Set((this.env.TEAM_WALLETS ?? '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean));
+        try {
+          await step.do('guests grade', { retries: { limit: 3, delay: '30 seconds', backoff: 'exponential' }, timeout: '5 minutes' }, async () => {
+            const g = await gradeGuests({ store, list: r2Lister(this.env.DATA), hour: p.hour, deadline: guestDeadline!, questions: p.questions, isHolder: holds, team });
+            return { guests: g.guests.length };
+          });
+        } catch { /* guest results for this hour are missing; the official hour stands */ }
+      }
       // lesson records never fail a graded hour
       if (p.tests.length) {
         try {
@@ -165,6 +208,7 @@ export class ExamHour extends WorkflowEntrypoint<Env, Params> {
       // record the hour as missed only if it has not been graded (finish advances the state)
       const reason = (e as Error).message;
       await step.do('missed', async () => {
+        await closeGuests(store, claim.hour, Math.floor(Date.now() / 1000));
         if ((await readState(store)).next_hour === claim.hour) {
           await recordMissed(store, reason);
           await livePhase(store, claim.hour, 'missed');
@@ -182,6 +226,7 @@ export default {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/data/')) return data(url.pathname.slice('/data/'.length), req, env);
     if (url.pathname === '/mcp' || url.pathname === '/mcp/') return mcpFetch(req, reader(env));
+    if (url.pathname.startsWith('/guest/')) return guest(url.pathname, req, env);
     if (url.pathname === '/.well-known/mcp/server-card.json')
       return new Response(JSON.stringify(serverCard(), null, 1), { headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=300' } });
     return env.ASSETS.fetch(req);
@@ -215,6 +260,42 @@ async function data(path: string, req: Request, env: Env): Promise<Response> {
   headers.set('content-type', obj.httpMetadata?.contentType ?? contentType(path));
   headers.set('etag', obj.httpEtag);
   // files of a finished hour never change; results.jsonl and state.json change every hour
-  headers.set('cache-control', /^(results\.jsonl|state\.json|lessons\/index\.json)$/.test(path) ? 'public, max-age=60' : 'public, max-age=300');
+  headers.set('cache-control', /^(results\.jsonl|state\.json|lessons\/index\.json|guests\/index\.json)$/.test(path) ? 'public, max-age=60' : 'public, max-age=300');
   return new Response(req.method === 'HEAD' ? null : obj.body, { headers });
+}
+
+/** The guest lane: GET /guest/questions, POST /guest/answers. JSON in and out, open to any origin. */
+async function guest(path: string, req: Request, env: Env): Promise<Response> {
+  const headers = { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS',
+    'access-control-allow-headers': 'content-type', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
+  const json = (status: number, body: unknown) => new Response(JSON.stringify(body, null, 1), { status, headers });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+  const store = r2Store(env.DATA);
+  const now = Math.floor(Date.now() / 1000);
+  if (path === '/guest/questions') {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return json(405, { error: 'use GET' });
+    const cur = await currentOpen(store, now);
+    if (cur.status !== 'open') return json(200, { status: 'closed', ...(cur.hour !== undefined ? { last_hour: cur.hour } : {}), opens_at: cur.opens_at, now });
+    const { hour, deadline, questions } = cur.open;
+    return json(200, { status: 'open', hour, deadline, now, questions, submit: 'POST /guest/answers', how: 'https://cribsheet.pro/developers#guests' });
+  }
+  if (path === '/guest/answers') {
+    if (req.method !== 'POST') return json(405, { error: 'use POST' });
+    const len = Number(req.headers.get('content-length') ?? '0');
+    if (len > MAX_BODY) return json(413, { error: `body over ${MAX_BODY} bytes` });
+    const text = await req.text();
+    if (text.length > MAX_BODY) return json(413, { error: `body over ${MAX_BODY} bytes` });
+    let body: unknown;
+    try { body = JSON.parse(text); } catch { return json(400, { error: 'body is not JSON' }); }
+    try {
+      const sub = await submit(store, r2Lister(env.DATA), body, now);
+      const open = await currentOpen(store, now);
+      return json(200, { ok: true, hour: sub.hour, wallet: sub.wallet, name: sub.name, answers: Object.keys(sub.answers).length, submitted_at: sub.submitted_at,
+        ...(open.status === 'open' ? { deadline: open.open.deadline } : {}), results: `https://cribsheet.pro/data/guests/${sub.hour}.json` });
+    } catch (e) {
+      if (e instanceof GuestError) return json(e.status, { error: e.message });
+      return json(500, { error: 'could not store the answers' });
+    }
+  }
+  return json(404, { error: 'not found' });
 }
