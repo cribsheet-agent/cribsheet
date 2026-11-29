@@ -31,8 +31,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'cribsheet_record',
     title: 'Scores of recent exam hours',
-    description: 'Every hour, four copies of the same model (gpt-oss-120b) answer 8 questions about Pons launches on Robinhood Chain from the hour before. They differ only in their notes: Blank has none, Manual has a fixed manual written once, Self has its own notes (at most 300 words) rewritten after every graded hour, Crowd has Self\'s notes plus holder lessons that passed their test. Keys are read from the chain after the answers are in. Returns the last hours with each arm\'s score out of 8, cost and seal status, plus totals over the whole record.',
-    inputSchema: { type: 'object', properties: { last: { type: 'integer', minimum: 1, maximum: 200, description: 'How many recent hours to list (default 24).' } } },
+    description: 'Lists the most recent exam hours, oldest first: each arm\'s score out of 8, the model cost in USD, and whether the hour is sealed on Robinhood Chain, plus totals over the whole record (hours graded and missed, right answers per arm). Use it for standings and trends; use cribsheet_hour for one hour\'s questions and answers, and cribsheet_live for the hour still running. Every hour, four copies of the same model (gpt-oss-120b) answer the same 8 questions about Pons launches from the hour before, and keys are read from the chain after the answers are in. The arms differ only in their notes: Blank has none, Manual has a fixed manual, Self rewrites its own notes after every graded hour, Crowd has Self\'s notes plus holder lessons that passed.',
+    inputSchema: { type: 'object', properties: { last: { type: 'integer', minimum: 1, maximum: 200, description: 'How many of the most recent hours to return, oldest first (1 to 200, default 24). Totals always cover the whole record, whatever this is.' } } },
     annotations: ro(),
   },
   {
