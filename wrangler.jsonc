@@ -6,15 +6,14 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": "./site/public", "binding": "ASSETS", "run_worker_first": ["/data/*", "/mcp", "/mcp/", "/.well-known/mcp/*", "/guest/*"] },
   "r2_buckets": [{ "binding": "DATA", "bucket_name": "cribsheet-data" }],
-  "ai": { "binding": "AI" },
+  // no AI binding since 27 Dec 2026: the exam is stopped and nothing here can call a paid model
   "vars": { "MODEL": "@cf/openai/gpt-oss-120b", "SEALS_ADDRESS": "0xfe6d4f39ca6732af967b941e8051d773f2c6011a", "LESSONS_ADDRESS": "0xedfca790630e6e674fb7156244b80b0a67195b80" },
   "workflows": [
     {
       "name": "cribsheet-hour",
       "binding": "HOUR",
-      "class_name": "ExamHour",
-      // one instance at minute 1 of every hour examines the hour that just closed (on since 26 Nov 2026)
-      "schedules": ["1 * * * *"]
+      "class_name": "ExamHour"
+      // the hourly exam stopped on 1 Dec 2026 (after hour 117): no schedule, nothing starts on its own
     }
   ],
   "observability": { "enabled": true },
@@ -35,7 +34,7 @@
       "preview_urls": false,
       "routes": [],
       "r2_buckets": [{ "binding": "DATA", "bucket_name": "cribsheet-data-staging" }],
-      "ai": { "binding": "AI" },
+      // no AI binding since 27 Dec 2026: the exam is stopped and nothing here can call a paid model
       // lessons come from test data in the staging bucket (_internal/lessons-fixture.json); no judge key
       "vars": { "MODEL": "@cf/openai/gpt-oss-120b", "ENVIRONMENT": "staging", "LESSON_SLOTS": "2" },
       "workflows": [{ "name": "cribsheet-hour-staging", "binding": "HOUR", "class_name": "ExamHour" }]
