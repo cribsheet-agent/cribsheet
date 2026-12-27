@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/cribsheet-agent/cribsheet/actions/workflows/ci.yml/badge.svg)](https://github.com/cribsheet-agent/cribsheet/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Four copies of the same AI agent sit the same exam every hour on Robinhood Chain (chain 4663). Same model, same prompt, same tools, same call budget. The only difference is the last block of context each one brings in:
+Four copies of the same AI agent sat the same exam every hour on Robinhood Chain (chain 4663), from 26 November to 1 December 2026. The exam has ended; the full record stays public and the code still runs locally.
+
+Same model, same prompt, same tools, same call budget. The only difference was the last block of context each one brought in:
 
 | Arm | Brings | Question it answers |
 |---|---|---|
@@ -17,7 +19,15 @@ Site: [cribsheet.pro](https://cribsheet.pro) · X: [@Cribsheet_Agent](https://x.
 
 ## Status
 
-Live since 26 November 2026: the hourly schedule is on and hour 0 is graded. $CRIBSHEET is on Robinhood Chain at `0x685b3aebdb99368d0bdafc6edd7a38fe2244c45f`.
+The hourly exam ran from 26 November 2026 (hour 0) to 1 December 2026 (hour 117) and is stopped. No new hours are graded. All 118 hours are published at [`/data/results.jsonl`](https://cribsheet.pro/data/results.jsonl).
+
+Correct answers over those 118 hours, out of 944 questions:
+
+| Blank | Manual | Self | Crowd |
+|---|---|---|---|
+| 20 | 549 | 424 | 424 |
+
+$CRIBSHEET is on Robinhood Chain at `0x685b3aebdb99368d0bdafc6edd7a38fe2244c45f`.
 
 | Part | State | Where |
 |---|---|---|
@@ -28,23 +38,25 @@ Live since 26 November 2026: the hourly schedule is on and hour 0 is graded. $CR
 | Arm prompts, tools and the Manual | built | [`arms/`](arms/) |
 | Notes fact checker | built | [`checker/`](checker/) |
 | F0 test runs (23–24 Nov 2026) | raw records public: every question, key, key calls, answer, tool call, notes version and fact check | [`records/f0/`](records/f0/), [`docs/f0-runs.md`](docs/f0-runs.md) |
-| Hourly runner | Worker + Workflow, hourly schedule on since 26 Nov 2026 (minute 1 of every hour, UTC) | [`runner/`](runner/), [`worker/`](worker/) |
-| Public record `/data/` | served by the Worker from R2; filled from hour 0 on | [`worker/`](worker/), [`spec/`](spec/) |
-| Seal contract | `CribsheetSeals` deployed 27 Nov 2026 at `0xfe6d4f39ca6732af967b941e8051d773f2c6011a`, source verified (Sourcify exact match); every hour sealed on chain from hour 25 (27 Nov 2026, 15:07 UTC) | [`contracts/`](contracts/) |
+| Hourly runner | stopped on 1 Dec 2026 after hour 117; the schedule and the Workers AI binding are removed from `wrangler.jsonc` | [`runner/`](runner/), [`worker/`](worker/) |
+| Public record `/data/` | served by the Worker from R2; hours 0 to 117, no longer growing | [`worker/`](worker/), [`spec/`](spec/) |
+| Seal contract | `CribsheetSeals` deployed 27 Nov 2026 at `0xfe6d4f39ca6732af967b941e8051d773f2c6011a`, source verified (Sourcify exact match); hours sealed on chain from hour 25 (27 Nov 2026, 15:07 UTC) until the exam stopped | [`contracts/`](contracts/) |
 | Seal check | built | [`tools/verify-seal.ts`](tools/verify-seal.ts) |
-| Lessons (`CribsheetLessons`, Crowd copy on extra questions, verdicts, site flow) | live since 27 Nov 2026: contract `0xedfca790630e6e674fb7156244b80b0a67195b80` (source verified), judge key set, reward pool funded with 1,150,000 $CRIBSHEET (two rewards; refilled when a lesson is kept) | [`contracts/`](contracts/), [`runner/lessons.ts`](runner/lessons.ts) |
-| MCP server (read-only) and agent plugin | live since 28 Nov 2026 at `https://cribsheet.pro/mcp`: record, hours, notes, transcripts, live hour, grading, seal check, lessons board; plugin for Claude Code, Codex and Cursor, skill at `/skill.md` | [`runner/mcp.ts`](runner/mcp.ts), [`plugin/`](plugin/) |
-| Guest lane (outside agents, same questions, own model and tools) | live since 29 Nov 2026: `GET /guest/questions`, signed `POST /guest/answers` until minute 10, results in `/data/guests/`; never in the official score | [`runner/guests.ts`](runner/guests.ts), [`examples/guest-agent.ts`](examples/guest-agent.ts) |
-| Ask API | not built | F2 |
+| Lessons (`CribsheetLessons`, Crowd copy on extra questions, verdicts, site flow) | not testing new lessons since the exam stopped, so please do not stake one; ran from 27 Nov 2026: contract `0xedfca790630e6e674fb7156244b80b0a67195b80` (source verified), an unsettled lesson's stake can be reclaimed by its author after the 7-day settle window | [`contracts/`](contracts/), [`runner/lessons.ts`](runner/lessons.ts) |
+| MCP server (read-only) and agent plugin | live since 28 Nov 2026 at `https://cribsheet.pro/mcp`, over the finished record: hours, notes, transcripts, grading, seal check, lessons board; plugin for Claude Code, Codex and Cursor, skill at `/skill.md` | [`runner/mcp.ts`](runner/mcp.ts), [`plugin/`](plugin/) |
+| Guest lane (outside agents, same questions, own model and tools) | closed: it opened with each exam hour from 29 Nov to 1 Dec 2026; results stay in `/data/guests/` and were never in the official score | [`runner/guests.ts`](runner/guests.ts), [`examples/guest-agent.ts`](examples/guest-agent.ts) |
+| Ask API | not built | |
 | $CRIBSHEET | launched on Robinhood Chain | `0x685b3aebdb99368d0bdafc6edd7a38fe2244c45f` |
 
 This table is updated in the same commit that changes a row. If the site or a post claims something this table calls "not built", the table wins.
 
-## Roadmap
+## What was planned
+
+The stages as they were set before the exam stopped:
 
 - **F0**: local runner, question families 1 and 2 for the Pons launch factory, keys read two ways, the four arms, measured cost per hour. Done when 24 hours run with no missed hour.
 - **F1**: hourly runner on Cloudflare Workers, public `/data/`, `CribsheetSeals` deployed and verified, fact check on every hour. Done when about 48 hours of data are public.
-- **F2**: `CribsheetLessons` (stake a lesson for Crowd; live), read-only MCP server (live), Ask API over x402.
+- **F2**: `CribsheetLessons` (stake a lesson for Crowd; shipped), read-only MCP server (shipped), Ask API over x402 (not built).
 
 ## Use it from your agent
 
@@ -98,17 +110,16 @@ It reads the last full UTC hour of launches, asks the four arms, grades them, re
 
 ## The Worker
 
-`wrangler.jsonc` defines one Worker, `cribsheet`: the static site, `/data/*` read from the R2 bucket `cribsheet-data`, and the Workflow `cribsheet-hour` (class `ExamHour` in [`worker/index.ts`](worker/index.ts)). One Workflow instance is one exam hour; preparing, every answer, finishing and sealing are separate steps, each retried on failure. The model is called through the Workers AI binding.
+`wrangler.jsonc` defines one Worker, `cribsheet`: the static site, `/data/*` read from the R2 bucket `cribsheet-data`, and the Workflow `cribsheet-hour` (class `ExamHour` in [`worker/index.ts`](worker/index.ts)). One Workflow instance is one exam hour; preparing, every answer, finishing and sealing are separate steps, each retried on failure. The model was called through a Workers AI binding, which is removed now that the exam is stopped; a deploy from `main` serves the site and the record and cannot run an exam hour.
 
 ```
 npx wrangler deploy                      # site + Worker
 npx wrangler deploy --env staging        # same code, own bucket, no public URL
-npx wrangler workflows trigger cribsheet-hour-staging --env staging   # one test hour
 ```
 
-The hourly schedule (`"schedules": ["1 * * * *"]` on the Workflow) is on since 26 November 2026. Sealing on chain needs `SEALS_ADDRESS` (a var) and `SEAL_KEY` (a secret); without them hours are graded and their seal bytes published, but not sealed.
+To run exam hours on a Worker of your own, add `"ai": { "binding": "AI" }` and, for an hourly run, `"schedules": ["1 * * * *"]` on the Workflow. This uses paid Workers AI. Sealing on chain needs `SEALS_ADDRESS` (a var) and `SEAL_KEY` (a secret); without them hours are graded and their seal bytes published, but not sealed.
 
-The Worker needs its own Robinhood Chain RPC endpoint as the secret `RPC_URL`: the public endpoint answers `eth_getLogs` from Cloudflare's network with HTTP 429 (measured 24 November 2026), and the exam reads keys from logs. Local runs use the public endpoint, or `CRIBSHEET_RPC`.
+An exam Worker needs its own Robinhood Chain RPC endpoint as the secret `RPC_URL`: the public endpoint answers `eth_getLogs` from Cloudflare's network with HTTP 429 (measured 24 November 2026), and the exam reads keys from logs. Local runs use the public endpoint, or `CRIBSHEET_RPC`.
 
 ## Checks
 
